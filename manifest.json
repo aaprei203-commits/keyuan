@@ -1,0 +1,19 @@
+{
+  "name": "置业澄观 · 房产客户跟进工作台",
+  "short_name": "置业澄观",
+  "description": "房产置业顾问与经纪人专用客户跟进、带看对比与成交漏斗工作台，手机电脑通用。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F4EE",
+  "theme_color": "#1C4B42",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1C4B42" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="置业澄观" />
+  <meta name="description" content="房产客户跟进与带看管理工作台：支持新房/二手房/置换全流程跟进、红灯逾期预警、销售漏斗看板、带看对比复盘海报与手机电脑跨端同步。" />
+  <title>置业澄观 · 房产客户跟进工作台</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=2" />
+  <link rel="stylesheet" href="./styles/app.css?v=2" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Desktop Left Navigation Rail -->
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand-block">
+        <img src="./assets/icon.svg" alt="置业澄观" class="brand-logo" width="38" height="38" />
+        <div class="brand-text">
+          <div class="brand-name">置业澄观</div>
+          <div class="brand-sub">房产客户跟进台</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block sidebar-cta" id="btnAddClientSidebar">
+        <span class="icon-slot" data-icon="plus"></span>
+        <span>新增客户</span>
+      </button>
+
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="nav-item active" data-view="today">
+          <span class="nav-icon" data-icon="sun"></span>
+          <span class="nav-label">今日跟进</span>
+          <span class="nav-badge badge-danger hidden" id="badgeOverdueSide">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="clients">
+          <span class="nav-icon" data-icon="users"></span>
+          <span class="nav-label">客户名录</span>
+          <span class="nav-count" id="countClientsSide">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="kanban">
+          <span class="nav-icon" data-icon="kanban"></span>
+          <span class="nav-label">跟进看板</span>
+        </button>
+        <button type="button" class="nav-item" data-view="scripts">
+          <span class="nav-icon" data-icon="message"></span>
+          <span class="nav-label">话术与复盘</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analytics">
+          <span class="nav-icon" data-icon="chart"></span>
+          <span class="nav-label">业绩与漏斗</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="side-util-btn" id="btnOpenSyncSide">
+          <span class="icon-slot" data-icon="cloud"></span>
+          <span class="side-util-text">
+            <strong>备份与云同步</strong>
+            <small id="syncStatusSub">本地离线可用</small>
+          </span>
+          <span class="sync-dot" id="syncDotSide"></span>
+        </button>
+
+        <div class="sidebar-bottom-row">
+          <button type="button" class="icon-pill-btn" id="btnThemeSide" title="切换亮/暗色主题">
+            <span class="icon-slot" data-icon="moon" id="themeIconSide"></span>
+            <span id="themeLabelSide">暗夜黑金</span>
+          </button>
+          <button type="button" class="icon-pill-btn" id="btnSettingsSide" title="顾问名片与偏好设置">
+            <span class="icon-slot" data-icon="settings"></span>
+            <span>设置</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="main-column">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <img src="./assets/icon.svg" alt="置业澄观" class="brand-logo-sm" width="30" height="30" />
+            <div>
+              <div class="mobile-brand-title" id="mobilePageTitle">今日跟进</div>
+              <div class="mobile-brand-sub" id="mobilePageSub">置业澄观 · 房产顾问</div>
+            </div>
+          </div>
+          <div class="desktop-search-wrap">
+            <span class="search-icon" data-icon="search"></span>
+            <input
+              type="search"
+              id="globalSearchInput"
+              class="global-search"
+              placeholder="快速搜客户姓名、手机号、意向楼盘或板块… (Ctrl+K)"
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear hidden" id="globalSearchClear" aria-label="清空搜索">×</button>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-ghost btn-icon-only mobile-only" id="btnMobileSearchToggle" title="搜索客户" aria-label="搜索客户">
+            <span class="icon-slot" data-icon="search"></span>
+          </button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnQuickLogTop" title="速记跟进" aria-label="速记跟进">
+            <span class="icon-slot" data-icon="zap"></span>
+            <span class="hide-xs">速记跟进</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnOpenSyncTop" title="导入导出与云同步" aria-label="导入导出与云同步">
+            <span class="icon-slot" data-icon="cloud"></span>
+            <span class="hide-sm">导入/同步</span>
+            <span class="sync-dot-inline" id="syncDotTop"></span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-icon-only mobile-only" id="btnThemeTop" title="切换亮/暗色主题" aria-label="切换亮/暗色主题">
+            <span class="icon-slot" data-icon="moon" id="themeIconTop"></span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-icon-only mobile-only" id="btnSettingsTop" title="顾问名片设置" aria-label="顾问名片设置">
+            <span class="icon-slot" data-icon="settings"></span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm hide-mobile" id="btnAddClientTop">
+            <span class="icon-slot" data-icon="plus"></span>
+            <span>新增客户</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Collapsible Search Bar -->
+      <div class="mobile-search-bar hidden" id="mobileSearchBar">
+        <div class="mobile-search-inner">
+          <span class="search-icon" data-icon="search"></span>
+          <input
+            type="search"
+            id="mobileSearchInput"
+            placeholder="搜姓名、电话、小区、学区、板块…"
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn-ghost btn-sm" id="btnMobileSearchClose">关闭</button>
+        </div>
+      </div>
+
+      <!-- Demo Banner (Only shown when demo dataset is active) -->
+      <div class="demo-banner hidden" id="demoBanner">
+        <div class="demo-banner-text">
+          <span class="demo-pill">演示模式</span>
+          <span>当前预置了 8 位真实感长沙购房客户示例，方便你立即体验带看对比、漏斗看板与复盘海报。</span>
+        </div>
+        <div class="demo-banner-actions">
+          <button type="button" class="btn btn-sm btn-outline" id="btnClearDemoBanner">清空示例开始自用</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnDismissDemoBanner">暂不提示</button>
+        </div>
+      </div>
+
+      <!-- Main View Mount Container -->
+      <main class="view-container" id="viewContainer" tabindex="-1"></main>
+    </div>
+
+    <!-- Mobile Floating Action Button -->
+    <button type="button" class="mobile-fab" id="btnMobileFab" aria-label="新增客户或跟进">
+      <span class="icon-slot" data-icon="plus"></span>
+    </button>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-tabbar" id="mobileTabbar" aria-label="移动导航">
+      <button type="button" class="tab-item active" data-view="today">
+        <span class="tab-icon-wrap">
+          <span class="tab-icon" data-icon="sun"></span>
+          <span class="tab-dot hidden" id="badgeOverdueMobile"></span>
+        </span>
+        <span class="tab-label">今日</span>
+      </button>
+      <button type="button" class="tab-item" data-view="clients">
+        <span class="tab-icon-wrap">
+          <span class="tab-icon" data-icon="users"></span>
+        </span>
+        <span class="tab-label">客户</span>
+      </button>
+      <button type="button" class="tab-item" data-view="kanban">
+        <span class="tab-icon-wrap">
+          <span class="tab-icon" data-icon="kanban"></span>
+        </span>
+        <span class="tab-label">看板</span>
+      </button>
+      <button type="button" class="tab-item" data-view="scripts">
+        <span class="tab-icon-wrap">
+          <span class="tab-icon" data-icon="message"></span>
+        </span>
+        <span class="tab-label">话术</span>
+      </button>
+      <button type="button" class="tab-item" data-view="analytics">
+        <span class="tab-icon-wrap">
+          <span class="tab-icon" data-icon="chart"></span>
+        </span>
+        <span class="tab-label">统计</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Slide-over Client Detail Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="client-drawer hidden" id="clientDrawer" aria-hidden="true"></aside>
+
+  <!-- Generic Modal Host -->
+  <div class="modal-backdrop hidden" id="modalBackdrop"></div>
+  <div class="modal-host hidden" id="modalHost" role="dialog" aria-modal="true"></div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

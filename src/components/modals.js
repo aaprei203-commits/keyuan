@@ -19,6 +19,14 @@ import {
 import { esc, icon, todayStr, formatDateTime, showToast, copyText } from '../utils.js';
 import { downloadCSV } from '../views/clients.js';
 
+function syncBodyScrollLock() {
+  const modalOpen = !document.getElementById('modalHost')?.classList.contains('hidden');
+  const drawerOpen = !document.getElementById('clientDrawer')?.classList.contains('hidden');
+  const locked = modalOpen || drawerOpen;
+  document.documentElement.classList.toggle('scroll-locked', locked);
+  document.body.classList.toggle('scroll-locked', locked);
+}
+
 function showModal(html, small = false) {
   const backdrop = document.getElementById('modalBackdrop');
   const host = document.getElementById('modalHost');
@@ -26,6 +34,7 @@ function showModal(html, small = false) {
   host.innerHTML = `<div class="modal-card ${small ? 'modal-sm' : ''}">${html}</div>`;
   backdrop.classList.remove('hidden');
   host.classList.remove('hidden');
+  syncBodyScrollLock();
 
   host.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', closeModal);
@@ -39,6 +48,7 @@ export function closeModal() {
     host.classList.add('hidden');
     host.innerHTML = '';
   }
+  syncBodyScrollLock();
 }
 
 /* --------------------------------------------------------------------------
@@ -559,10 +569,10 @@ export function openSyncDataModal() {
       <h3 class="modal-title">${icon('cloud')} 跨端云同步 & Excel/备份中心</h3>
       <button type="button" class="btn btn-ghost btn-icon-only" data-close-modal aria-label="关闭">${icon('close', 18)}</button>
     </div>
-    <div class="modal-body" style="display:flex;flex-direction:column;gap:18px">
+    <div class="modal-body modal-stack">
       <!-- Local Summary -->
-      <div class="helper-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <div>
+      <div class="helper-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="min-width:0">
           <strong>当前设备本地库：</strong>
           <span class="tnum">${clients.length} 位客户 · ${fuCount} 条跟进 · ${propCount} 套带看房源</span>
         </div>
@@ -572,9 +582,9 @@ export function openSyncDataModal() {
       </div>
 
       <!-- Section 1: GitHub Gist Cloud Sync -->
-      <div class="panel" style="padding:15px 16px">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
-          <strong style="font-size:14.5px">📱↔💻 GitHub 私有云同步（手机电脑数据互通）</strong>
+      <section class="sync-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <strong style="font-size:14.5px">📱↔💻 GitHub 私有云同步（手机电脑互通）</strong>
           <span class="badge badge-brand">免费零服务器</span>
         </div>
         <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-secondary)">
@@ -588,9 +598,9 @@ export function openSyncDataModal() {
           </div>
           <div class="form-field full">
             <label class="form-label">私有同步库 Gist ID（首次留空点“一键创建”，第二台设备粘贴相同 ID）</label>
-            <div style="display:flex;gap:8px">
-              <input class="form-input" id="ghGistInput" placeholder="创建后自动生成，如 a1b2c3d4e5..." value="${esc(cfg.gistId || '')}" />
-              ${cfg.gistId ? `<button type="button" class="btn btn-outline btn-sm" id="btnCopyGistId">${icon('copy')}</button>` : ''}
+            <div style="display:flex;gap:8px;align-items:center">
+              <input class="form-input" style="flex:1;min-width:0" id="ghGistInput" placeholder="创建后自动生成，如 a1b2c3d4e5..." value="${esc(cfg.gistId || '')}" />
+              ${cfg.gistId ? `<button type="button" class="btn btn-outline btn-icon-only" id="btnCopyGistId" aria-label="复制 Gist ID">${icon('copy')}</button>` : ''}
             </div>
           </div>
         </div>
@@ -601,8 +611,8 @@ export function openSyncDataModal() {
           <button type="button" class="btn btn-outline btn-sm" id="btnGhSaveCfg">仅保存配置</button>
         </div>
 
-        <details style="margin-top:12px;font-size:12px;color:var(--text-secondary)">
-          <summary style="cursor:pointer;font-weight:600;color:var(--brand-primary)">30 秒配置指南：如何获取 GitHub Token？</summary>
+        <details style="margin-top:12px;font-size:12.5px;color:var(--text-secondary)">
+          <summary style="cursor:pointer;font-weight:600;color:var(--brand-primary);padding:4px 0">30 秒配置指南：如何获取 GitHub Token？</summary>
           <ol style="margin:8px 0 0;padding-left:18px;line-height:1.8">
             <li>打开 GitHub 右上角头像 → <b>Settings</b> → 左侧最底 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b></li>
             <li>点击 <b>Generate new token (classic)</b>，备注写“客户跟进同步”，仅勾选 <b>gist</b> 权限，生成并复制 Token</li>
@@ -610,10 +620,10 @@ export function openSyncDataModal() {
             <li>在手机端打开网站，填入同一个 Token 和 Gist ID，之后随时点“<b>智能双向合并同步</b>”即可！</li>
           </ol>
         </details>
-      </div>
+      </section>
 
       <!-- Section 2: Excel / CSV Import & Export -->
-      <div class="panel" style="padding:15px 16px">
+      <section class="sync-section">
         <strong style="font-size:14.5px;display:block;margin-bottom:8px">📊 Excel / CSV 批量导入与导出</strong>
         <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-secondary)">导出的 CSV 已自动带 UTF-8 BOM 编码，用微信/电脑 Excel 或 WPS 打开绝不乱码；导入时自动识别相同手机号防重复。</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -624,11 +634,11 @@ export function openSyncDataModal() {
             <input type="file" id="csvImportInput" accept=".csv,text/csv" class="hidden" />
           </label>
         </div>
-      </div>
+      </section>
 
       <!-- Section 3: Full JSON Backup & Demo Reset -->
-      <div class="panel" style="padding:15px 16px">
-        <strong style="font-size:14.5px;display:block;margin-bottom:8px">💾 完整 JSON 备份（含全部带看对比与自定义话术）</strong>
+      <section class="sync-section">
+        <strong style="font-size:14.5px;display:block;margin-bottom:8px">💾 完整 JSON 备份（含带看对比与话术）</strong>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">${icon('download')}<span>下载完整 JSON 备份</span></button>
           <label class="btn btn-outline btn-sm" style="cursor:pointer">
@@ -638,7 +648,7 @@ export function openSyncDataModal() {
           <button type="button" class="btn btn-ghost btn-sm" id="btnRestoreDemo">恢复示例演示数据</button>
           <button type="button" class="btn btn-danger-soft btn-sm" id="btnClearAllData">清空全部客户</button>
         </div>
-      </div>
+      </section>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-primary" data-close-modal>完成</button>

@@ -1,11 +1,11 @@
-const CACHE_NAME = 'zhiye-crm-v2';
+const CACHE_NAME = 'zhiye-crm-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
   './assets/icon.svg',
-  './styles/tokens.css?v=2',
-  './styles/app.css?v=2',
+  './styles/tokens.css?v=3',
+  './styles/app.css?v=3',
   './src/main.js',
   './src/constants.js',
   './src/utils.js',

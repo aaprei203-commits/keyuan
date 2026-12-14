@@ -12,15 +12,22 @@ html,
 body {
   margin: 0;
   padding: 0;
-  height: 100%;
+  min-height: 100%;
   background: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.55;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+}
+
+html.scroll-locked,
+body.scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 button,
@@ -897,6 +904,7 @@ a {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 /* Activity Feed */
@@ -1184,6 +1192,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
   padding-top: 8px;
   border-top: 1px solid var(--border-subtle);
 }
@@ -1523,6 +1532,8 @@ a {
   top: 0;
   right: 0;
   bottom: 0;
+  height: 100vh;
+  height: 100dvh;
   width: min(700px, 100vw);
   background: var(--bg-canvas);
   border-left: 1px solid var(--border-subtle);
@@ -1530,6 +1541,7 @@ a {
   z-index: 65;
   display: flex;
   flex-direction: column;
+  overscroll-behavior: contain;
   animation: slideInRight 0.24s var(--ease-out);
 }
 
@@ -1539,6 +1551,7 @@ a {
 }
 
 .drawer-header {
+  flex-shrink: 0;
   padding: 16px 20px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
@@ -1569,11 +1582,18 @@ a {
 }
 
 .drawer-tabs {
+  flex-shrink: 0;
   display: flex;
   gap: 4px;
   padding: 0 20px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.drawer-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .drawer-tab {
@@ -1583,6 +1603,8 @@ a {
   color: var(--text-secondary);
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .drawer-tab.active {
@@ -1591,9 +1613,14 @@ a {
 }
 
 .drawer-body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding: 18px 20px 32px;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 18px 20px calc(36px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Follow-up Quick Composer inside Drawer */
@@ -1805,6 +1832,7 @@ a {
   background: rgba(12, 16, 15, 0.52);
   backdrop-filter: blur(4px);
   z-index: 80;
+  touch-action: none;
 }
 
 .modal-host {
@@ -1816,12 +1844,14 @@ a {
   justify-content: center;
   padding: 18px;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .modal-card {
   pointer-events: auto;
   width: min(680px, 100%);
-  max-height: min(90vh, 860px);
+  max-height: 90vh;
+  max-height: min(90dvh, 860px);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -1829,6 +1859,7 @@ a {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overscroll-behavior: contain;
   animation: modalPop 0.2s var(--ease-out);
 }
 
@@ -1842,7 +1873,8 @@ a {
 }
 
 .modal-header {
-  padding: 16px 20px;
+  flex-shrink: 0;
+  padding: 15px 20px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -1852,21 +1884,46 @@ a {
 
 .modal-title {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  line-height: 1.3;
 }
 
 .modal-body {
-  padding: 18px 20px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 20px 22px;
   overflow-y: auto;
-  flex: 1;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.modal-body > * {
+  flex-shrink: 0;
+}
+
+.modal-stack > * + * {
+  margin-top: 14px;
+}
+
+.sync-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 15px;
+  box-shadow: var(--shadow-xs);
+  overflow: visible;
 }
 
 .modal-footer {
-  padding: 13px 20px;
+  flex-shrink: 0;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
   display: flex;
@@ -2183,8 +2240,47 @@ a {
   }
   .modal-card {
     width: 100%;
-    max-height: 92dvh;
+    max-width: 100vw;
+    max-height: 88vh;
+    max-height: 88dvh;
     border-radius: 20px 20px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+  .modal-header {
+    padding: 14px 16px;
+  }
+  .modal-body {
+    padding: 14px 14px 20px;
+  }
+  .modal-footer {
+    padding: 11px 14px calc(11px + env(safe-area-inset-bottom, 0px));
+  }
+  .modal-card .btn {
+    white-space: normal;
+    text-align: center;
+    height: auto;
+    min-height: 36px;
+    padding: 7px 12px;
+    max-width: 100%;
+  }
+  .modal-card .btn-icon-only {
+    min-height: 34px;
+    padding: 0;
+  }
+  /* Prevent iOS Safari auto-zoom when focusing inputs */
+  .form-input,
+  .form-select,
+  .form-textarea,
+  .mobile-search-inner input {
+    font-size: 16px;
+  }
+  .select-compact {
+    max-width: 100%;
+  }
+  .kanban-card {
+    cursor: pointer;
   }
 }
 

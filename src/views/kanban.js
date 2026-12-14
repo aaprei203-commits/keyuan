@@ -69,8 +69,9 @@ export function renderKanbanView(container, app) {
                 const biz = BUSINESS_TYPE_MAP[c.businessType]?.label || '';
                 const nextStageIndex = STAGES.findIndex((st) => st.id === s.id) + 1;
                 const nextStage = nextStageIndex < 5 ? STAGES[nextStageIndex] : null;
+                const enableDrag = window.innerWidth > 960;
                 return `
-                  <article class="kanban-card" draggable="true" data-card-id="${esc(c.id)}">
+                  <article class="kanban-card" ${enableDrag ? 'draggable="true"' : ''} data-card-id="${esc(c.id)}">
                     <div class="kanban-card-top" data-action="open" data-id="${esc(c.id)}">
                       <span class="kanban-card-name">${esc(c.name)}</span>
                       <span class="badge badge-tier-${esc(c.tier)}">${esc(c.tier)}级</span>

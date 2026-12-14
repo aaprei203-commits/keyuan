@@ -28,6 +28,14 @@ let currentClientId = null;
 let currentTab = 'timeline'; // 'timeline' | 'profile' | 'properties'
 let propDisplayMode = 'cards'; // 'cards' | 'compare'
 
+function syncDrawerScrollLock() {
+  const modalOpen = !document.getElementById('modalHost')?.classList.contains('hidden');
+  const drawerOpen = !document.getElementById('clientDrawer')?.classList.contains('hidden');
+  const locked = modalOpen || drawerOpen;
+  document.documentElement.classList.toggle('scroll-locked', locked);
+  document.body.classList.toggle('scroll-locked', locked);
+}
+
 export function openDrawer(clientId, initialTab = 'timeline', app) {
   currentClientId = clientId;
   currentTab = initialTab;
@@ -38,6 +46,7 @@ export function openDrawer(clientId, initialTab = 'timeline', app) {
     drawer.classList.remove('hidden');
     drawer.setAttribute('aria-hidden', 'false');
   }
+  syncDrawerScrollLock();
 }
 
 export function closeDrawer() {
@@ -48,6 +57,7 @@ export function closeDrawer() {
     drawer.classList.add('hidden');
     drawer.setAttribute('aria-hidden', 'true');
   }
+  syncDrawerScrollLock();
 }
 
 export function refreshDrawerIfOpen(app) {

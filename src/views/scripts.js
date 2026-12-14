@@ -53,7 +53,7 @@ export function renderScriptsView(container, app) {
       <div class="script-context-bar">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1">
           <strong style="font-size:13px;white-space:nowrap">自动代入客户信息：</strong>
-          <select class="select-compact" id="scriptClientSelect" style="min-width:220px;max-width:100%">
+          <select class="select-compact" id="scriptClientSelect" style="min-width:0;width:100%;max-width:320px">
             ${clientOptions}
           </select>
         </div>
